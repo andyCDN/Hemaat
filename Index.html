@@ -1,1 +1,550 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4efe4" />
+  <title>Avresa från sommarstugan</title>
+  <style>
+    :root {
+      --bg: #f4efe4;
+      --card: #fffdf7;
+      --ink: #20231f;
+      --muted: #686c64;
+      --line: #ded8ca;
+      --accent: #2f6251;
+      --accent-soft: #dcebe4;
+      --warn: #9a5b24;
+      --warn-soft: #f6e5d4;
+      --done: #7a827a;
+      --shadow: 0 10px 30px rgba(44, 43, 36, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(47, 98, 81, .10), transparent 32rem),
+        var(--bg);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; }
+
+    header { padding: 38px 0 24px; }
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    h1 { max-width: 800px; margin: 14px 0 8px; font-size: clamp(2rem, 6vw, 4.5rem); line-height: .98; letter-spacing: -.055em; }
+    .intro { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.05rem; }
+
+    .assumption {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--warn);
+      background: var(--warn-soft);
+      border-radius: 0 12px 12px 0;
+      max-width: 820px;
+      color: #5b3a1f;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 20px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 750;
+      box-shadow: 0 3px 12px rgba(44, 43, 36, .04);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: white; }
+    .btn.danger { color: #7b322a; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0 24px;
+    }
+    .metric {
+      background: rgba(255, 253, 247, .9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .metric-label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 800; }
+    .metric-value { margin-top: 5px; font-size: clamp(1.65rem, 4vw, 2.45rem); line-height: 1; font-weight: 900; letter-spacing: -.04em; }
+    .metric-note { margin-top: 7px; color: var(--muted); font-size: .82rem; }
+
+    .progress-shell { margin-bottom: 26px; }
+    .progress-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .88rem; margin-bottom: 7px; }
+    .progress { height: 12px; overflow: hidden; border-radius: 999px; background: #ddd8cc; }
+    .progress > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .25s ease; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .filter.active { background: var(--ink); border-color: var(--ink); color: white; }
+
+    .timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 7px 8px 7px 13px;
+      border-radius: 999px;
+    }
+    .timer time { min-width: 66px; font-variant-numeric: tabular-nums; font-weight: 900; }
+    .timer button { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 6px 10px; font-weight: 800; }
+
+    section { margin: 34px 0 42px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: clamp(1.45rem, 4vw, 2.1rem); letter-spacing: -.035em; }
+    .section-copy { color: var(--muted); max-width: 680px; margin: 5px 0 0; }
+    .section-total { white-space: nowrap; color: var(--muted); font-size: .9rem; font-weight: 800; }
+
+    .task-list { display: grid; gap: 9px; }
+    .task {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(44, 43, 36, .045);
+      transition: opacity .2s ease, transform .2s ease, background .2s ease;
+    }
+    .task:hover { transform: translateY(-1px); }
+    .task.done { opacity: .62; background: #f0eee7; }
+    .task.done .task-title { text-decoration: line-through; }
+    .task.hidden { display: none; }
+    .check {
+      width: 26px;
+      height: 26px;
+      margin: 1px 0 0;
+      accent-color: var(--accent);
+    }
+    .task-title { font-weight: 850; }
+    .task-note { margin-top: 3px; color: var(--muted); font-size: .9rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #efede6;
+      color: #52564f;
+      font-size: .76rem;
+      font-weight: 850;
+    }
+    .badge.child { background: #e9e4f6; color: #5a457e; }
+    .badge.adult { background: #e6edf5; color: #395776; }
+    .badge.all { background: #e8efe5; color: #496643; }
+    .duration { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 900; color: var(--accent); }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .slot {
+      padding: 14px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .slot-time { color: var(--warn); font-weight: 900; font-size: .85rem; }
+    .slot h3 { margin: 5px 0 8px; font-size: 1.05rem; }
+    .slot p { color: var(--muted); margin: 5px 0; font-size: .88rem; }
+    .role-label { font-weight: 850; color: var(--ink); }
+
+    .clean-zone {
+      margin: 18px 0 0;
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      color: #284f42;
+    }
+
+    footer { color: var(--muted); padding: 8px 0 36px; font-size: .86rem; }
+
+    @media (max-width: 820px) {
+      .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 18px, 1120px); }
+      header { padding-top: 24px; }
+      .dashboard { gap: 8px; }
+      .metric { padding: 13px; }
+      .task { grid-template-columns: auto 1fr; }
+      .duration { grid-column: 2; justify-self: start; }
+      .timeline { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+      .controls { align-items: stretch; }
+      .timer { width: fit-content; }
+    }
+
+    @media print {
+      body { background: white; }
+      .toolbar, .controls, .timer { display: none !important; }
+      .wrap { width: 100%; }
+      .metric, .task, .slot { box-shadow: none; break-inside: avoid; }
+      .task.hidden { display: grid; }
+      header { padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <span class="eyebrow">Sommarstugan · avresestädning</span>
+    <h1>Lämna det mesta klart kvällen före.</h1>
+    <p class="intro">Checklistan prioriterar tunga, tidskrävande och torkkrävande moment dagen före. Avresedagen återstår bara frukostspår, våtutrymmen, golv nära utgången och slutkontroller.</p>
+    <div class="assumption"><strong>Planeringsantagande:</strong> två vuxna och barn som kan hjälpa till med säkra uppgifter utan rengöringsmedel. Med en vuxen bör avresedelen få cirka 90 minuter.</div>
+    <div class="toolbar">
+      <button class="btn primary" id="shareBtn">Dela sidan</button>
+      <button class="btn" id="copyBtn">Kopiera textlista</button>
+      <button class="btn" onclick="window.print()">Skriv ut</button>
+      <button class="btn danger" id="resetBtn">Nollställ</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="dashboard" aria-live="polite">
+      <div class="metric">
+        <div class="metric-label">Klart</div>
+        <div class="metric-value" id="percent">0%</div>
+        <div class="metric-note" id="completedNote">0 av 0 uppgifter</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Kvar</div>
+        <div class="metric-value" id="remainingTasks">0</div>
+        <div class="metric-note">uppgifter totalt</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Arbete kvar</div>
+        <div class="metric-value" id="remainingMinutes">0</div>
+        <div class="metric-note">personminuter</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Avresan</div>
+        <div class="metric-value" id="departureRemaining">0</div>
+        <div class="metric-note">personminuter kvar, görs parallellt</div>
+      </div>
+    </div>
+
+    <div class="progress-shell">
+      <div class="progress-top"><span>Total framdrift</span><strong id="progressText">0%</strong></div>
+      <div class="progress"><span id="progressBar"></span></div>
+    </div>
+
+    <div class="controls">
+      <div class="filters" aria-label="Filtrera checklistan">
+        <button class="filter active" data-filter="all">Alla</button>
+        <button class="filter" data-filter="before">Dagen före</button>
+        <button class="filter" data-filter="departure">Avresedagen</button>
+        <button class="filter" data-filter="remaining">Bara kvar</button>
+      </div>
+      <div class="timer" aria-label="60-minuterstimer">
+        <span>Avresetimer</span>
+        <time id="timerDisplay">60:00</time>
+        <button id="timerToggle">Start</button>
+        <button id="timerReset">↺</button>
+      </div>
+    </div>
+
+    <section data-section="before">
+      <div class="section-head">
+        <div>
+          <h2>Dagen före</h2>
+          <p class="section-copy">Gör färdigt hela rum, låt golv torka och flytta den sista maten till en kylväska. Efteråt används helst bara kök, wc och en tydlig “ren zon”.</p>
+        </div>
+        <div class="section-total" id="beforeTotal"></div>
+      </div>
+      <div class="task-list" id="beforeTasks"></div>
+    </section>
+
+    <section data-section="departure">
+      <div class="section-head">
+        <div>
+          <h2>Avresedagen · högst en timme</h2>
+          <p class="section-copy">Arbeta parallellt. Vuxen 1 tar kök och golv, vuxen 2 tar wc, kyl/frys och slutkontroll. Barnen samlar, skakar och bär sådant som är lätt och ofarligt.</p>
+        </div>
+        <div class="section-total" id="departureTotal"></div>
+      </div>
+      <div class="task-list" id="departureTasks"></div>
+
+      <h2 style="margin-top:28px">Fördelning minut för minut</h2>
+      <div class="timeline">
+        <article class="slot">
+          <div class="slot-time">0–15 minuter</div>
+          <h3>Stäng frukosten</h3>
+          <p><span class="role-label">Vuxen 1:</span> disk, kaffebryggare och bänkar.</p>
+          <p><span class="role-label">Vuxen 2:</span> wc och handfat.</p>
+          <p><span class="role-label">Barn:</span> skaka sängkläder, samla sista leksakerna.</p>
+        </article>
+        <article class="slot">
+          <div class="slot-time">15–30 minuter</div>
+          <h3>Töm och torka</h3>
+          <p><span class="role-label">Vuxen 1:</span> köksbord, luckor och slutdisk.</p>
+          <p><span class="role-label">Vuxen 2:</span> kyl/frys, sopor och sopskåp.</p>
+          <p><span class="role-label">Barn:</span> hallmatta, kuddar och lätta väskor.</p>
+        </article>
+        <article class="slot">
+          <div class="slot-time">30–45 minuter</div>
+          <h3>Golv och rum</h3>
+          <p><span class="role-label">Vuxen 1:</span> dammsug och våttorka köket.</p>
+          <p><span class="role-label">Vuxen 2:</span> slutrunda i sovrum och vardagsrum.</p>
+          <p><span class="role-label">Barn:</span> ställ allt vid dörren och gå till ren zon.</p>
+        </article>
+        <article class="slot">
+          <div class="slot-time">45–60 minuter</div>
+          <h3>Ut genom dörren</h3>
+          <p><span class="role-label">Vuxen 1:</span> hallgolv sist.</p>
+          <p><span class="role-label">Vuxen 2:</span> vattenkranar, dörrar på glänt, sista soporna.</p>
+          <p><span class="role-label">Alla:</span> kontrollera kvarglömda saker och lämna.</p>
+        </article>
+      </div>
+      <div class="clean-zone"><strong>Barnstrategi:</strong> utse en ren zon nära utgången där barnen kan vara med färdigpackade väskor medan de sista våta golven torkar. Barn använder bara vatten/fuktig trasa – inga kemikalier, ugn, tunga sopor eller hala golv.</div>
+    </section>
+  </main>
+
+  <footer class="wrap">Status sparas automatiskt lokalt i den webbläsare där checklistan används.</footer>
+
+  <script>
+    const tasks = [
+      { id:'pack', phase:'before', minutes:20, role:'Alla', roleClass:'all', title:'Packa personliga saker och samla barnens leksaker', note:'Gör en sista låda för sådant som används på morgonen: tandborstar, pyjamas, frukost och laddare.' },
+      { id:'food', phase:'before', minutes:10, role:'Alla', roleClass:'all', title:'Sortera mat och planera en enkel sista frukost', note:'Flytta det som ska sparas till kylväska. Undvik matlagning som smutsar ugn och spis efter detta.' },
+      { id:'freezer', phase:'before', minutes:15, role:'Vuxen', roleClass:'adult', title:'Töm och avfrosta frysen', note:'Börja tidigt så att den hinner tina. Torka ur och lämna dörren på glänt när den är avstängd.' },
+      { id:'stove', phase:'before', minutes:20, role:'Vuxen', roleClass:'adult', title:'Rengör spisplattor och ugn efter sista middagen', note:'Detta är avresestädningens mest tidskrävande enskilda moment.' },
+      { id:'microboard', phase:'before', minutes:8, role:'Vuxen', roleClass:'adult', title:'Rengör mikrovågsugn och infälld skärbräda', note:'Görs bara om de har använts.' },
+      { id:'sofa', phase:'before', minutes:8, role:'Vuxen / äldre barn', roleClass:'adult', title:'Dammsug soffor och fåtöljer', note:'Ta även under lösa dynor.' },
+      { id:'textiles', phase:'before', minutes:5, role:'Barn', roleClass:'child', title:'Skaka filtar och kuddar utomhus', note:'En bra och säker barnuppgift.' },
+      { id:'livingwipe', phase:'before', minutes:5, role:'Barn + vuxen', roleClass:'child', title:'Torka bord och stolar i vardagsrummet', note:'Barn kan använda en lätt fuktad trasa med bara vatten.' },
+      { id:'livingfloor', phase:'before', minutes:12, role:'Vuxen', roleClass:'adult', title:'Dammsug och våttorka vardagsrummet', note:'När det är klart blir rummet ren zon och används så lite som möjligt.' },
+      { id:'bedfloor', phase:'before', minutes:12, role:'Vuxen', roleClass:'adult', title:'Dammsug och våttorka sovrummen', note:'Packa först. Själva sängkläderna skakas på avresemorgonen.' },
+      { id:'outdoor', phase:'before', minutes:10, role:'Barn + vuxen', roleClass:'child', title:'Torka av utemöblerna', note:'Görs medan det är ljust och innan eventuellt kvällsregn.' },
+      { id:'bathdeep', phase:'before', minutes:12, role:'Vuxen', roleClass:'adult', title:'Gör grundlig wc-rengöring och putsa spegeln', note:'Rengör toaletten invändigt med medel och borste. På morgonen behövs bara en snabb avtorkning.' },
+      { id:'waste-sort', phase:'before', minutes:8, role:'Alla', roleClass:'all', title:'Samla sopor, återvinning och pant', note:'Lämna bara en liten påse för frukostens avfall.' },
+      { id:'stage', phase:'before', minutes:5, role:'Vuxen', roleClass:'adult', title:'Ställ fram städmaterial och skapa en ren zon', note:'Lägg dammsugare, trasor och medel i arbetsordning. Placera väskor nära utgången.' },
+
+      { id:'dishes', phase:'departure', minutes:10, role:'Vuxen 1', roleClass:'adult', title:'Diska, torka och ställ in all frukostdisk', note:'Inget ska stå kvar för att lufttorka.' },
+      { id:'coffee', phase:'departure', minutes:4, role:'Vuxen 1', roleClass:'adult', title:'Torka kaffebryggaren, släng filtret och diska kannan', note:'Görs direkt efter sista kaffet.' },
+      { id:'kitchenwipe', phase:'departure', minutes:6, role:'Vuxen 1', roleClass:'adult', title:'Torka bänkytor och skåpluckor', note:'Ta även sista fläckarna på mikrovågsugn och skärbräda om de använts på morgonen.' },
+      { id:'fridge', phase:'departure', minutes:8, role:'Vuxen 2', roleClass:'adult', title:'Torka ur och stäng av kyl och frys', note:'Kontrollera att båda är tomma och lämna dörrarna på glänt.' },
+      { id:'kitchentable', phase:'departure', minutes:4, role:'Barn', roleClass:'child', title:'Torka köksbord och stolar', note:'Endast fuktig trasa med vatten.' },
+      { id:'trash', phase:'departure', minutes:4, role:'Vuxen 2', roleClass:'adult', title:'Töm sista soppåsen och torka sopskåpet', note:'Bär ut påsen före hallgolvet våttorkas.' },
+      { id:'kitchenfloor', phase:'departure', minutes:10, role:'Vuxen 1', roleClass:'adult', title:'Dammsug och våttorka köksgolvet', note:'Börja längst in och arbeta mot hallen.' },
+      { id:'bathfinal', phase:'departure', minutes:10, role:'Vuxen 2', roleClass:'adult', title:'Slutstäd wc: handfat, toalettens utsida och golv', note:'Spegel och toalettens insida är redan grundligt rengjorda dagen före.' },
+      { id:'bedding', phase:'departure', minutes:5, role:'Barn', roleClass:'child', title:'Skaka sängkläder och ordna sängarna', note:'Öppna ett fönster kort om vädret tillåter.' },
+      { id:'hallmat', phase:'departure', minutes:3, role:'Barn', roleClass:'child', title:'Skaka hallmattan utomhus', note:'Görs efter att alla väskor och skor flyttats ut.' },
+      { id:'hallfloor', phase:'departure', minutes:6, role:'Vuxen 1', roleClass:'adult', title:'Dammsug och våttorka hallgolvet sist', note:'Efter detta går ingen tillbaka in med skor.' },
+      { id:'finalrooms', phase:'departure', minutes:5, role:'Vuxen 2 + barn', roleClass:'all', title:'Gör en slutrunda i vardagsrum och sovrum', note:'Rätta till kuddar och filtar, ta eventuella smulor och leta efter kvarglömda saker.' },
+      { id:'taps', phase:'departure', minutes:2, role:'Vuxen 2', roleClass:'adult', title:'Kontrollera samtliga vattenkranar', note:'Kök, tvättställ och dusch ska vara ordentligt stängda.' },
+      { id:'carry', phase:'departure', minutes:5, role:'Barn', roleClass:'child', title:'Bär ut lätta väskor och sitt i ren zon', note:'Inga tunga kassar, rengöringsmedel eller sopor.' },
+      { id:'lastcheck', phase:'departure', minutes:5, role:'Alla', roleClass:'all', title:'Sista kontrollen innan låsning', note:'Kyl/frys av och på glänt, vatten av, sopor ute, inget kvar i skåp eller uttag.' }
+    ];
+
+    const storageKey = 'sommarstuga-checklist-v1';
+    let state = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    let activeFilter = 'all';
+
+    function taskMarkup(task) {
+      const checked = !!state[task.id];
+      return `
+        <label class="task ${checked ? 'done' : ''}" data-id="${task.id}" data-phase="${task.phase}">
+          <input class="check" type="checkbox" ${checked ? 'checked' : ''} aria-label="Markera ${task.title} som klar">
+          <span>
+            <span class="task-title">${task.title}</span>
+            <span class="task-note">${task.note}</span>
+            <span class="badges"><span class="badge ${task.roleClass}">${task.role}</span></span>
+          </span>
+          <span class="duration">${task.minutes} min</span>
+        </label>`;
+    }
+
+    function render() {
+      document.getElementById('beforeTasks').innerHTML = tasks.filter(t => t.phase === 'before').map(taskMarkup).join('');
+      document.getElementById('departureTasks').innerHTML = tasks.filter(t => t.phase === 'departure').map(taskMarkup).join('');
+
+      document.querySelectorAll('.check').forEach(box => {
+        box.addEventListener('change', event => {
+          const card = event.target.closest('.task');
+          state[card.dataset.id] = event.target.checked;
+          card.classList.toggle('done', event.target.checked);
+          localStorage.setItem(storageKey, JSON.stringify(state));
+          updateDashboard();
+          applyFilter();
+        });
+      });
+
+      const beforeMins = tasks.filter(t => t.phase === 'before').reduce((s,t) => s+t.minutes,0);
+      const departureMins = tasks.filter(t => t.phase === 'departure').reduce((s,t) => s+t.minutes,0);
+      document.getElementById('beforeTotal').textContent = `${tasks.filter(t=>t.phase==='before').length} uppgifter · ${beforeMins} personmin`;
+      document.getElementById('departureTotal').textContent = `${tasks.filter(t=>t.phase==='departure').length} uppgifter · ${departureMins} personmin parallellt`;
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const done = tasks.filter(t => state[t.id]);
+      const remaining = tasks.filter(t => !state[t.id]);
+      const percent = Math.round(done.length / tasks.length * 100);
+      const remainingMinutes = remaining.reduce((sum,t) => sum+t.minutes, 0);
+      const departureRemaining = remaining.filter(t => t.phase === 'departure').reduce((sum,t) => sum+t.minutes,0);
+
+      document.getElementById('percent').textContent = `${percent}%`;
+      document.getElementById('completedNote').textContent = `${done.length} av ${tasks.length} uppgifter`;
+      document.getElementById('remainingTasks').textContent = remaining.length;
+      document.getElementById('remainingMinutes').textContent = remainingMinutes;
+      document.getElementById('departureRemaining').textContent = departureRemaining;
+      document.getElementById('progressText').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    function applyFilter() {
+      document.querySelectorAll('.task').forEach(card => {
+        const isDone = card.classList.contains('done');
+        let show = true;
+        if (activeFilter === 'before') show = card.dataset.phase === 'before';
+        if (activeFilter === 'departure') show = card.dataset.phase === 'departure';
+        if (activeFilter === 'remaining') show = !isDone;
+        card.classList.toggle('hidden', !show);
+      });
+      document.querySelectorAll('section[data-section]').forEach(section => {
+        const visibleTasks = [...section.querySelectorAll('.task')].some(card => !card.classList.contains('hidden'));
+        section.style.display = visibleTasks ? '' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter').forEach(b => b.classList.toggle('active', b === btn));
+        applyFilter();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Nollställa hela checklistan?')) {
+        state = {};
+        localStorage.removeItem(storageKey);
+        render();
+        applyFilter();
+      }
+    });
+
+    function checklistText() {
+      const lines = ['AVRESA FRÅN SOMMARSTUGAN', ''];
+      for (const phase of ['before','departure']) {
+        lines.push(phase === 'before' ? 'DAGEN FÖRE' : 'AVRESEDAGEN');
+        tasks.filter(t => t.phase === phase).forEach(t => lines.push(`${state[t.id] ? '✓' : '☐'} ${t.title} — ${t.minutes} min — ${t.role}`));
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(checklistText());
+      const btn = document.getElementById('copyBtn');
+      const old = btn.textContent;
+      btn.textContent = 'Kopierad';
+      setTimeout(() => btn.textContent = old, 1300);
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, text: 'Gemensam checklista för städning och avresa från sommarstugan.', url: location.href });
+        } catch (_) {}
+      } else {
+        await navigator.clipboard.writeText(location.href);
+        alert('Sidans adress är kopierad.');
+      }
+    });
+
+    let timerSeconds = 60 * 60;
+    let timerInterval = null;
+    function drawTimer() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2,'0');
+      const s = String(timerSeconds % 60).padStart(2,'0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+    document.getElementById('timerToggle').addEventListener('click', () => {
+      const button = document.getElementById('timerToggle');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        button.textContent = 'Fortsätt';
+      } else {
+        timerInterval = setInterval(() => {
+          timerSeconds = Math.max(0, timerSeconds - 1);
+          drawTimer();
+          if (timerSeconds === 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            button.textContent = 'Klar';
+            if ('vibrate' in navigator) navigator.vibrate([300,150,300]);
+          }
+        }, 1000);
+        button.textContent = 'Paus';
+      }
+    });
+    document.getElementById('timerReset').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 60 * 60;
+      document.getElementById('timerToggle').textContent = 'Start';
+      drawTimer();
+    });
+
+    render();
+    applyFilter();
+    drawTimer();
+  </script>
+</body>
+</html>
 
